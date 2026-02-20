@@ -1,0 +1,149 @@
+version: '3.8'
+
+# Define a reusable station service configuration using YAML anchors
+x-station-base: &station-base
+  image: python:3.9-slim # Use a slim Python image
+  volumes:
+    - ./src:/app/src # Mount the source code into the container
+  working_dir: /app
+  command: python src/station/station_simulator.py
+  environment:
+    - MQTT_BROKER_ADDRESS=mqtt
+    - PYTHONUNBUFFERED=1 # Ensure print statements appear directly in logs
+  depends_on:
+    mqtt:
+      condition: service_healthy # Wait for MQTT broker to be healthy
+  restart: on-failure
+
+services:
+  # MQTT Broker Service
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    ports:
+      - "1883:1883" # Expose MQTT port to the host (optional, for external tools)
+    volumes:
+      # Mount custom config file for network access
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto_data:/mosquitto/data # Persist data (optional)
+      - mosquitto_log:/mosquitto/log   # Persist logs (optional)
+    healthcheck:
+      # Use mosquitto_pub to check if the broker accepts connections
+      test: ["CMD", "mosquitto_pub", "-h", "localhost", "-t", "health/check", "-m", "ok", "-i", "healthcheck_pub", "-d"]
+      interval: 5s
+      timeout: 2s
+      retries: 15 # Increased retries
+    restart: unless-stopped
+
+  # Hub Controller Service
+  hub:
+    image: python:3.9-slim
+    volumes:
+      - ./src:/app/src
+    working_dir: /app
+    command: >
+      sh -c "sleep 10 && pip install -r src/hub/requirements.txt && python src/hub/hub_controller.py"
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      # Add other environment variables from hub_controller.py if needed for customization
+      # - DEFAULT_MOISTURE_THRESHOLD=650
+      # - WATERING_TIME_SECONDS=15
+      # - COOLDOWN_PERIOD_SECONDS=1800
+    depends_on:
+      mqtt:
+        condition: service_healthy # Wait for MQTT broker to be healthy
+    restart: on-failure
+
+  # Station Simulator Services (Using the base configuration)
+  station-1:
+    <<: *station-base # Merge base configuration
+    container_name: station-1
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=1 # Unique ID for this station
+    command: > # Install dependency before running
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+  station-2:
+    <<: *station-base
+    container_name: station-2
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=2
+    command: >
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+  station-3:
+    <<: *station-base
+    container_name: station-3
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=3
+    command: >
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+  station-4:
+    <<: *station-base
+    container_name: station-4
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=4
+    command: >
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+  station-5:
+    <<: *station-base
+    container_name: station-5
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=5
+    command: >
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+  station-6:
+    <<: *station-base
+    container_name: station-6
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=6
+    command: >
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+  station-7:
+    <<: *station-base
+    container_name: station-7
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=7
+    command: >
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+  station-8:
+    <<: *station-base
+    container_name: station-8
+    environment:
+      - MQTT_BROKER_ADDRESS=mqtt
+      - PYTHONUNBUFFERED=1
+      - STATION_ID=8
+    command: >
+      sh -c "sleep 10 && pip install paho-mqtt && # Increased sleep
+             python src/station/station_simulator.py"
+
+# Define named volumes for data persistence (optional)
+volumes:
+  mosquitto_data:
+  mosquitto_log:

@@ -1,0 +1,8 @@
+// Copy this file to config.h and fill in your values
+// config.h is gitignored and will not be committed
+
+#define WIFI_SSID     "YOUR_SSID"
+#define WIFI_PASSWORD "YOUR_PASSWORD"
+#define MQTT_SERVER   "192.168.1.50"
+#define MQTT_PORT     1883
+#define STATION_ID    1
